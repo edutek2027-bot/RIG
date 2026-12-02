@@ -13,22 +13,31 @@ export function uid(): string {
 export const now = () => new Date().toISOString();
 export const today = () => new Date().toISOString().slice(0, 10);
 
+let currentLocale: string | undefined;
+export const setLocale = (l: string) => {
+  currentLocale = l;
+};
+
 export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(currentLocale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function relDate(iso: string): string {
+export function monthName(key: string, style: 'long' | 'short' = 'long'): string {
+  return new Date(key + '-01T12:00:00').toLocaleDateString(currentLocale, style === 'long' ? { month: 'long', year: 'numeric' } : { month: 'short' });
+}
+
+export function relDate(iso: string, t: (k: string, v?: Record<string, string | number>) => string): string {
   const d = new Date(iso).getTime();
   const diff = Date.now() - d;
   const day = 86400000;
-  if (diff < 60000) return 'just now';
-  if (diff < 3600000) return `${Math.floor(diff / 60000)} min ago`;
-  if (diff < day) return `${Math.floor(diff / 3600000)} h ago`;
-  if (diff < 2 * day) return 'yesterday';
-  if (diff < 7 * day) return `${Math.floor(diff / day)} days ago`;
+  if (diff < 60000) return t('time.now');
+  if (diff < 3600000) return t('time.min', { n: Math.floor(diff / 60000) });
+  if (diff < day) return t('time.h', { n: Math.floor(diff / 3600000) });
+  if (diff < 2 * day) return t('time.yesterday');
+  if (diff < 7 * day) return t('time.days', { n: Math.floor(diff / day) });
   return fmtDate(iso);
 }
 

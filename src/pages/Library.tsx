@@ -5,8 +5,9 @@ import { useUI } from '../components/Overlays';
 import { SourceRow, SourceTile } from '../components/Cards';
 import { Button, Chip, Empty, IconButton, Input, PageHeader, Select } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { SOURCE_TYPES, STATUSES } from '../sourceTypes';
+import { SOURCE_TYPES, STATUSES, catLabel, statusLabel, typeShort } from '../sourceTypes';
 import type { ReadingStatus, SourceType } from '../types';
+import { useT } from '../i18n';
 
 type Sort = 'recent' | 'title' | 'author' | 'published';
 
@@ -19,12 +20,12 @@ function getView(): 'grid' | 'list' {
 }
 
 export function Library() {
-  const { data, tagsFor } = useStore();
+  const { data } = useStore();
   const ui = useUI();
+  const t = useT();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState('');
   const [view, setView] = useState<'grid' | 'list'>(getView);
-  const [showFilters, setShowFilters] = useState(false);
   const [sort, setSort] = useState<Sort>('recent');
 
   const type = (params.get('type') as SourceType) || '';
@@ -32,6 +33,7 @@ export function Library() {
   const cat = params.get('category') || '';
   const tag = params.get('tag') || '';
   const pub = params.get('publication') || '';
+  const [showFilters, setShowFilters] = useState(!!(status || cat || tag || pub));
 
   const setParam = (k: string, v: string) => {
     const p = new URLSearchParams(params);
@@ -50,10 +52,11 @@ export function Library() {
   };
 
   const publications = useMemo(() => Array.from(new Set(data.sources.map((s) => s.publication).filter(Boolean))).sort(), [data.sources]);
+  const usedTypes = SOURCE_TYPES.filter((x) => data.sources.some((s) => s.type === x.id) || type === x.id);
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const tagSources = tag ? new Set(data.taggings.filter((t) => t.tag_id === tag && t.source_id).map((t) => t.source_id)) : null;
+    const tagSources = tag ? new Set(data.taggings.filter((x) => x.tag_id === tag && x.source_id).map((x) => x.source_id)) : null;
     const out = data.sources.filter(
       (s) =>
         (!type || s.type === type) &&
@@ -72,117 +75,114 @@ export function Library() {
     return out.sort(by[sort]);
   }, [data.sources, data.taggings, q, type, status, cat, tag, pub, sort]);
 
-  const activeFilters = [cat, tag, pub].filter(Boolean).length;
+  const activeFilters = [status, cat, tag, pub].filter(Boolean).length;
 
   return (
     <div>
       <PageHeader
-        title="My Library"
-        subtitle={`${data.sources.length} ${data.sources.length === 1 ? 'source' : 'sources'} – books, articles, studies and more`}
+        title={t('nav.library')}
+        subtitle={data.sources.length === 1 ? t('lib.count1') : t('lib.count', { n: data.sources.length })}
         actions={
-          <>
-            <IconButton icon="list" label="List view" active={view === 'list'} onClick={() => changeView('list')} />
-            <IconButton icon="grid" label="Gallery view" active={view === 'grid'} onClick={() => changeView('grid')} />
-          </>
+          data.sources.length > 0 ? (
+            <>
+              <IconButton icon="list" label={t('lib.list')} active={view === 'list'} onClick={() => changeView('list')} />
+              <IconButton icon="grid" label={t('lib.grid')} active={view === 'grid'} onClick={() => changeView('grid')} />
+            </>
+          ) : undefined
         }
       />
 
-      <div className="mb-3 flex gap-2">
-        <div className="relative flex-1">
-          <Icon name="search" className="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-ink-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, author, medium…" className="pl-9" type="search" />
-        </div>
-        <Button variant="secondary" onClick={() => setShowFilters((f) => !f)} aria-expanded={showFilters}>
-          <Icon name="tag" className="w-4 h-4" />
-          {activeFilters ? activeFilters : ''}
-        </Button>
-      </div>
-
-      <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
-        <Chip active={!type} onClick={() => setParam('type', '')}>
-          All types
-        </Chip>
-        {SOURCE_TYPES.filter((t) => data.sources.some((s) => s.type === t.id) || type === t.id).map((t) => (
-          <Chip key={t.id} icon={t.icon} active={type === t.id} onClick={() => setParam('type', type === t.id ? '' : t.id)}>
-            {t.short}
-          </Chip>
-        ))}
-      </div>
-      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
-        <Chip active={!status} onClick={() => setParam('status', '')}>
-          Any status
-        </Chip>
-        {STATUSES.map((s) => (
-          <Chip key={s.id} active={status === s.id} onClick={() => setParam('status', status === s.id ? '' : s.id)}>
-            {s.label}
-          </Chip>
-        ))}
-      </div>
-
-      {showFilters && (
-        <div className="mb-4 grid grid-cols-2 gap-2 rounded-2xl bg-white p-3 ring-1 ring-ink-200/70 dark:bg-ink-900 dark:ring-ink-800 sm:grid-cols-4">
-          <Select value={cat} onChange={(e) => setParam('category', e.target.value)} aria-label="Category">
-            <option value="">All categories</option>
-            {data.categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
-          <Select value={tag} onChange={(e) => setParam('tag', e.target.value)} aria-label="Tag">
-            <option value="">All tags</option>
-            {data.tags.map((t) => (
-              <option key={t.id} value={t.id}>
-                #{t.name}
-              </option>
-            ))}
-          </Select>
-          <Select value={pub} onChange={(e) => setParam('publication', e.target.value)} aria-label="Medium">
-            <option value="">All media / publishers</option>
-            {publications.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </Select>
-          <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
-            <option value="recent">Recently edited</option>
-            <option value="title">Title A–Z</option>
-            <option value="author">Author A–Z</option>
-            <option value="published">Publication date</option>
-          </Select>
-        </div>
-      )}
-
       {data.sources.length === 0 ? (
-        <Empty
-          icon="library"
-          title="Your library is empty"
-          text="A single good article is just as valuable as a whole book. Add whatever you are reading."
-          action={<Button icon="plus" onClick={() => ui.editSource()}>Add a source</Button>}
-        />
-      ) : list.length === 0 ? (
-        <Empty icon="search" title="Nothing matches" text="Try another filter or search term." />
-      ) : view === 'grid' ? (
-        <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-5">
-          {list.map((s) => (
-            <SourceTile key={s.id} source={s} />
-          ))}
-        </div>
+        <Empty icon="library" title={t('lib.empty')} text={t('lib.emptyText')} action={<Button icon="plus" onClick={() => ui.editSource()}>{t('home.addSource')}</Button>} />
       ) : (
-        <div className="space-y-2">
-          {list.map((s) => (
-            <SourceRow
-              key={s.id}
-              source={s}
-              right={
-                tagsFor({ source_id: s.id }).length ? (
-                  <span className="hidden shrink-0 text-xs text-ink-400 sm:block">{tagsFor({ source_id: s.id }).map((t) => `#${t.name}`).join(' ')}</span>
-                ) : undefined
-              }
-            />
-          ))}
-        </div>
+        <>
+          <div className="mb-3 flex gap-2">
+            <div className="relative flex-1">
+              <Icon name="search" className="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-ink-400" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lib.search')} className="pl-9" type="search" />
+            </div>
+            <Button variant={activeFilters ? 'primary' : 'secondary'} onClick={() => setShowFilters((f) => !f)} aria-expanded={showFilters} aria-label={t('c.filter')}>
+              <Icon name="tag" className="w-4 h-4" />
+              {activeFilters || ''}
+            </Button>
+          </div>
+
+          {usedTypes.length > 1 && (
+            <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
+              <Chip active={!type} onClick={() => setParam('type', '')}>
+                {t('lib.allTypes')}
+              </Chip>
+              {usedTypes.map((x) => (
+                <Chip key={x.id} icon={x.icon} active={type === x.id} onClick={() => setParam('type', type === x.id ? '' : x.id)}>
+                  {typeShort(t, x.id)}
+                </Chip>
+              ))}
+            </div>
+          )}
+
+          {showFilters && (
+            <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <Select value={status} onChange={(e) => setParam('status', e.target.value)} aria-label={t('sf.status')}>
+                <option value="">{t('lib.anyStatus')}</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {statusLabel(t, s)}
+                  </option>
+                ))}
+              </Select>
+              <Select value={cat} onChange={(e) => setParam('category', e.target.value)} aria-label={t('sf.category')}>
+                <option value="">{t('lib.allCats')}</option>
+                {data.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {catLabel(t, c.name)}
+                  </option>
+                ))}
+              </Select>
+              {data.tags.length > 0 && (
+                <Select value={tag} onChange={(e) => setParam('tag', e.target.value)} aria-label={t('sf.tags')}>
+                  <option value="">{t('lib.allTags')}</option>
+                  {data.tags.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      #{x.name}
+                    </option>
+                  ))}
+                </Select>
+              )}
+              {publications.length > 0 && (
+                <Select value={pub} onChange={(e) => setParam('publication', e.target.value)} aria-label={t('field.medium')}>
+                  <option value="">{t('lib.allMedia')}</option>
+                  {publications.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </Select>
+              )}
+              <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+                <option value="recent">{t('lib.sort.recent')}</option>
+                <option value="title">{t('lib.sort.title')}</option>
+                <option value="author">{t('lib.sort.author')}</option>
+                <option value="published">{t('lib.sort.published')}</option>
+              </Select>
+            </div>
+          )}
+
+          {list.length === 0 ? (
+            <Empty icon="search" title={t('lib.noMatch')} />
+          ) : view === 'grid' ? (
+            <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-5">
+              {list.map((s) => (
+                <SourceTile key={s.id} source={s} />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {list.map((s) => (
+                <SourceRow key={s.id} source={s} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

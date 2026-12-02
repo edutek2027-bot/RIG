@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode, type InputHTMLAttributes, type Tex
 import { Icon, type IconName } from './Icon';
 import { cx } from '../lib/util';
 import type { Source } from '../types';
-import { typeConfig } from '../sourceTypes';
+import { typeConfig, typeLabel } from '../sourceTypes';
+import { useT } from '../i18n';
 
 export function Button({
   variant = 'primary',
@@ -244,8 +245,9 @@ export function SourceCover({ source, className }: { source: Source; className?:
 }
 
 export function TypeIcon({ type, className = 'w-4 h-4' }: { type: Source['type']; className?: string }) {
+  const t = useT();
   return (
-    <span className={cx('inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br p-1.5', TYPE_TINT[type])} title={typeConfig(type).label}>
+    <span className={cx('inline-flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br p-1.5', TYPE_TINT[type])} title={typeLabel(t, type)}>
       <Icon name={typeConfig(type).icon} className={className} />
     </span>
   );

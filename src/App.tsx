@@ -6,8 +6,11 @@ import { ThemeProvider } from './theme';
 import { Dashboard } from './pages/Dashboard';
 import { Library } from './pages/Library';
 import { SourceDetail } from './pages/SourceDetail';
-import { Thoughts } from './pages/Thoughts';
-import { Summaries, SummaryEditor } from './pages/Summaries';
+import { Notes } from './pages/Notes';
+import { SummaryEditor } from './pages/Summaries';
+import { Splash } from './components/Splash';
+import { I18nProvider } from './i18n';
+import { useCallback, useState } from 'react';
 import { CollectionDetail, Collections } from './pages/Collections';
 import { Growth } from './pages/Growth';
 import { Settings } from './pages/Settings';
@@ -41,8 +44,9 @@ function Gate() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/library" element={<Library />} />
           <Route path="/library/:id" element={<SourceDetail />} />
-          <Route path="/thoughts" element={<Thoughts />} />
-          <Route path="/summaries" element={<Summaries />} />
+          <Route path="/notes" element={<Notes />} />
+          <Route path="/thoughts" element={<Navigate to="/notes?tab=notes" replace />} />
+          <Route path="/summaries" element={<Navigate to="/notes" replace />} />
           <Route path="/summaries/:id" element={<SummaryEditor />} />
           <Route path="/collections" element={<Collections />} />
           <Route path="/collections/:id" element={<CollectionDetail />} />
@@ -55,14 +59,29 @@ function Gate() {
   );
 }
 
+function shouldShowSplash() {
+  try {
+    if (sessionStorage.getItem('rig.splash')) return false;
+    sessionStorage.setItem('rig.splash', '1');
+  } catch {
+    /* ignore */
+  }
+  return !location.hash.startsWith('#/print');
+}
+
 export default function App() {
+  const [splash, setSplash] = useState(shouldShowSplash);
+  const hide = useCallback(() => setSplash(false), []);
   return (
-    <ThemeProvider>
-      <HashRouter>
-        <StoreProvider>
-          <Gate />
-        </StoreProvider>
-      </HashRouter>
-    </ThemeProvider>
+    <I18nProvider>
+      <ThemeProvider>
+        <HashRouter>
+          <StoreProvider>
+            <Gate />
+          </StoreProvider>
+        </HashRouter>
+        {splash && <Splash onDone={hide} />}
+      </ThemeProvider>
+    </I18nProvider>
   );
 }

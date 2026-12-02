@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { Source, SourceType } from '../types';
-import { SOURCE_TYPES, STATUSES, typeConfig } from '../sourceTypes';
+import { SOURCE_TYPES, STATUSES, catLabel, statusLabel, typeConfig, typeShort } from '../sourceTypes';
+import { useT } from '../i18n';
 import { useStore } from '../data/store';
-import { Button, Field, Input, Select, Stars, TagInput, Textarea } from './ui';
+import { Button, Field, Input, Select, Stars, TagInput } from './ui';
 import { Icon } from './Icon';
 import { guessTypeFromUrl, lookupDoi, lookupIsbn, lookupUrl, type Suggestion } from '../lib/lookup';
 import { cx, today } from '../lib/util';
@@ -11,6 +12,7 @@ type Draft = Partial<Source> & { title: string; type: SourceType; details: Recor
 
 export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onDone: (s?: Source) => void }) {
   const store = useStore();
+  const t = useT();
   const { data } = store;
   const existing = initial?.id ? data.sources.find((s) => s.id === initial.id) : undefined;
   const [d, setD] = useState<Draft>(() => ({
@@ -20,20 +22,20 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
     details: {},
     ...(existing ?? initial ?? {}),
   } as Draft));
-  const [tags, setTags] = useState<string[]>(() => (existing ? store.tagsFor({ source_id: existing.id }).map((t) => t.name) : []));
+  const [tags, setTags] = useState<string[]>(() => (existing ? store.tagsFor({ source_id: existing.id }).map((x) => x.name) : []));
   const [more, setMore] = useState(!!existing);
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const cfg = typeConfig(d.type);
-  const allTags = useMemo(() => data.tags.map((t) => t.name), [data.tags]);
+  const allTags = useMemo(() => data.tags.map((x) => x.name), [data.tags]);
 
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const setDetail = (k: string, v: string) => setD((x) => ({ ...x, details: { ...x.details, [k]: v } }));
 
   const applySuggestion = (s: Suggestion | null, msg: string) => {
     if (!s) {
-      setNote('Nothing found – you can fill in the fields yourself.');
+      setNote(t('sf.notFound'));
       return;
     }
     setD((x) => {
@@ -56,16 +58,16 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
     setNote('');
     try {
       if (/^(https?:\/\/(dx\.)?doi\.org\/)?10\.\d{3,}/.test(raw)) {
-        applySuggestion(await lookupDoi(raw), 'Details suggested from Crossref – please check them.');
+        applySuggestion(await lookupDoi(raw), t('sf.found'));
       } else if (/^[\d\-\s]{10,17}[Xx]?$/.test(raw)) {
-        applySuggestion(await lookupIsbn(raw), 'Details suggested from Open Library – please check them.');
+        applySuggestion(await lookupIsbn(raw), t('sf.found'));
       } else {
         const url = /^https?:\/\//.test(raw) ? raw : `https://${raw}`;
         const s = await lookupUrl(url);
-        applySuggestion({ type: d.title ? d.type : guessTypeFromUrl(url), ...s }, 'Details suggested from the page – please check them. Only the reference is saved, never the article text.');
+        applySuggestion({ type: d.title ? d.type : guessTypeFromUrl(url), ...s }, t('sf.found'));
       }
     } catch {
-      setNote('Could not load details (offline?). You can fill in the fields yourself.');
+      setNote(t('sf.failed'));
     } finally {
       setBusy(false);
     }
@@ -75,10 +77,10 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
     setBusy(true);
     setNote('');
     try {
-      if (kind === 'isbn') applySuggestion(await lookupIsbn(d.isbn ?? ''), 'Details suggested from Open Library – please check them.');
-      else applySuggestion(await lookupDoi(d.doi ?? ''), 'Details suggested from Crossref – please check them.');
+      if (kind === 'isbn') applySuggestion(await lookupIsbn(d.isbn ?? ''), t('sf.found'));
+      else applySuggestion(await lookupDoi(d.doi ?? ''), t('sf.found'));
     } catch {
-      setNote('Lookup failed (offline?).');
+      setNote(t('sf.failed'));
     } finally {
       setBusy(false);
     }
@@ -111,58 +113,58 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
     >
       {!existing && (
         <div className="rounded-2xl bg-sage-50 p-3 dark:bg-sage-900/30">
-          <p className="mb-2 text-[13px] font-medium text-sage-800 dark:text-sage-200">Quick capture – paste a link, DOI or ISBN</p>
+          <p className="mb-2 text-[13px] font-medium text-sage-800 dark:text-sage-200">{t('sf.quick')}</p>
           <div className="flex gap-2">
             <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…  ·  10.1000/xyz  ·  978-…" inputMode="url" autoCapitalize="off" />
             <Button type="button" variant="primary" onClick={fetchLink} disabled={busy || !link.trim()}>
-              {busy ? '…' : 'Fetch'}
+              {busy ? '…' : t('sf.fetch')}
             </Button>
           </div>
         </div>
       )}
       {note && <p className="rounded-xl bg-amber-400/10 px-3 py-2 text-[13px] text-ink-700 dark:text-ink-200">{note}</p>}
 
-      <Field label="Type">
+      <Field label={t('sf.type')}>
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 no-scrollbar">
-          {SOURCE_TYPES.map((t) => (
+          {SOURCE_TYPES.map((x) => (
             <button
-              key={t.id}
+              key={x.id}
               type="button"
-              onClick={() => set({ type: t.id })}
+              onClick={() => set({ type: x.id })}
               className={cx(
                 'flex shrink-0 flex-col items-center gap-1 rounded-xl border px-3 py-2 text-xs transition',
-                d.type === t.id ? 'border-sage-600 bg-sage-600 text-white dark:border-sage-400 dark:bg-sage-400 dark:text-ink-950' : 'border-ink-200 text-ink-600 dark:border-ink-700 dark:text-ink-300',
+                d.type === x.id ? 'border-sage-600 bg-sage-600 text-white dark:border-sage-400 dark:bg-sage-400 dark:text-ink-950' : 'border-ink-200 text-ink-600 dark:border-ink-700 dark:text-ink-300',
               )}
             >
-              <Icon name={t.icon} className="w-5 h-5" />
-              {t.short}
+              <Icon name={x.icon} className="w-5 h-5" />
+              {typeShort(t, x.id)}
             </button>
           ))}
         </div>
       </Field>
 
-      <Field label="Title *">
-        <Input value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder="What are you reading?" required autoFocus={!existing && !initial?.title} />
+      <Field label={`${t('sf.title')} *`}>
+        <Input value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder={t('sf.titlePh')} required autoFocus={!existing && !initial?.title} />
       </Field>
-      <Field label="Author(s)" hint="Separate several authors with “;”">
-        <Input value={d.authors ?? ''} onChange={(e) => set({ authors: e.target.value })} placeholder="e.g. Maryanne Wolf" />
+      <Field label={t('sf.authors')} hint={t('sf.authorsHint')}>
+        <Input value={d.authors ?? ''} onChange={(e) => set({ authors: e.target.value })} placeholder="Maryanne Wolf" />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Status">
+        <Field label={t('sf.status')}>
           <Select value={d.status} onChange={(e) => set({ status: e.target.value as Source['status'] })}>
             {STATUSES.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
+              <option key={s} value={s}>
+                {statusLabel(t, s)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Category">
+        <Field label={t('sf.category')}>
           <Select value={d.category_id ?? ''} onChange={(e) => set({ category_id: e.target.value || null })}>
             <option value="">—</option>
             {data.categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {catLabel(t, c.name)}
               </option>
             ))}
           </Select>
@@ -171,27 +173,27 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
 
       {cfg.progress === 'pages' && (
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Current page">
+          <Field label={t('sf.currentPage')}>
             <Input type="number" inputMode="numeric" min={0} value={d.current_page ?? ''} onChange={(e) => set({ current_page: e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10)) })} />
           </Field>
-          <Field label="Total pages">
+          <Field label={t('sf.totalPages')}>
             <Input type="number" inputMode="numeric" min={0} value={d.total_pages ?? ''} onChange={(e) => set({ total_pages: e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10)) })} />
           </Field>
         </div>
       )}
       {cfg.progress === 'percent' && d.status !== 'completed' && (
-        <Field label={`Progress: ${d.progress_percent ?? 0}%`}>
+        <Field label={t('sf.progress', { n: d.progress_percent ?? 0 })}>
           <input type="range" min={0} max={100} step={5} value={d.progress_percent ?? 0} onChange={(e) => set({ progress_percent: parseInt(e.target.value, 10) })} className="w-full accent-sage-600" />
         </Field>
       )}
 
-      <Field label="Tags">
+      <Field label={t('sf.tags')}>
         <TagInput value={tags} onChange={setTags} suggestions={allTags} />
       </Field>
 
       <button type="button" onClick={() => setMore((m) => !m)} className="flex items-center gap-1 text-sm font-medium text-sage-700 dark:text-sage-300">
         <Icon name="chevron" className={cx('w-4 h-4 transition', more && 'rotate-90')} />
-        {more ? 'Fewer details' : 'More details (optional)'}
+        {more ? t('sf.less') : t('sf.more')}
       </button>
 
       {more && (
@@ -200,7 +202,7 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
             {cfg.fields
               .filter((f) => f.column !== 'total_pages' || cfg.progress !== 'pages')
               .map((f) => (
-                <Field key={f.key} label={f.label} className={f.key === 'publication' || f.key === 'book_title' ? 'col-span-2' : ''}>
+                <Field key={f.key} label={t(f.label)} className={f.key === 'publication' || f.key === 'book_title' ? 'col-span-2' : ''}>
                   <div className="flex gap-2">
                     <Input
                       type={f.input === 'number' ? 'number' : f.input === 'date' ? 'date' : 'text'}
@@ -209,48 +211,43 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
                       placeholder={f.placeholder}
                     />
                     {(f.column === 'isbn' || f.column === 'doi') && (
-                      <Button type="button" variant="secondary" size="sm" onClick={() => lookupField(f.column as 'isbn' | 'doi')} disabled={busy || !fieldValue(f)} aria-label="Look up">
+                      <Button type="button" variant="secondary" size="sm" onClick={() => lookupField(f.column as 'isbn' | 'doi')} disabled={busy || !fieldValue(f)} aria-label={t('sf.fetch')}>
                         <Icon name="search" className="w-4 h-4" />
                       </Button>
                     )}
                   </div>
                 </Field>
               ))}
-            <Field label={cfg.publishedLabel}>
-              <Input value={d.published_at ?? ''} onChange={(e) => set({ published_at: e.target.value })} placeholder={cfg.publishedLabel === 'Year' ? '2024' : '2024-05-17'} />
+            <Field label={t(cfg.publishedLabel)}>
+              <Input value={d.published_at ?? ''} onChange={(e) => set({ published_at: e.target.value })} placeholder={cfg.publishedLabel === 'field.year' ? '2024' : '2024-05-17'} />
             </Field>
           </div>
-          <Field label="Link (URL)">
+          <Field label={t('sf.url')}>
             <Input type="url" inputMode="url" value={d.url ?? ''} onChange={(e) => set({ url: e.target.value })} placeholder="https://" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Started">
+            <Field label={t('sf.started')}>
               <Input type="date" value={d.started_at ?? ''} onChange={(e) => set({ started_at: e.target.value })} />
             </Field>
-            <Field label="Finished">
+            <Field label={t('sf.finished')}>
               <Input type="date" value={d.finished_at ?? ''} onChange={(e) => set({ finished_at: e.target.value })} />
             </Field>
           </div>
-          <Field label="Cover image URL">
+          <Field label={t('sf.cover')}>
             <Input type="url" inputMode="url" value={d.cover_url ?? ''} onChange={(e) => set({ cover_url: e.target.value })} placeholder="https://…jpg" />
           </Field>
-          <Field label="Personal rating">
+          <Field label={t('sf.rating')}>
             <Stars value={d.rating ?? null} onChange={(v) => set({ rating: v })} size="w-6 h-6" />
           </Field>
-          {d.type === 'other' && (
-            <Field label="Notes on the source">
-              <Textarea rows={2} value={d.details.note ?? ''} onChange={(e) => setDetail('note', e.target.value)} />
-            </Field>
-          )}
         </div>
       )}
 
       <div className="sticky bottom-0 -mx-5 flex gap-2 bg-ink-50 px-5 pt-2 dark:bg-ink-900">
         <Button type="button" variant="secondary" onClick={() => onDone()} className="flex-1">
-          Cancel
+          {t('c.cancel')}
         </Button>
         <Button type="submit" disabled={!d.title.trim()} className="flex-[2]">
-          {existing ? 'Save' : 'Add source'}
+          {existing ? t('c.save') : t('sf.add')}
         </Button>
       </div>
     </form>

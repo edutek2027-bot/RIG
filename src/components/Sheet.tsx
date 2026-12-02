@@ -1,9 +1,11 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
+import { useT } from '../i18n';
 
 /** Bottom sheet on phones, centered dialog on larger screens. */
 export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
+  const t = useT();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -28,7 +30,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
       >
         <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
           <h2 className="font-serif text-xl font-semibold text-ink-900 dark:text-ink-50">{title}</h2>
-          <button onClick={onClose} className="-mr-2 rounded-xl p-2 text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800" aria-label="Close">
+          <button onClick={onClose} className="-mr-2 rounded-xl p-2 text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800" aria-label={t('c.close')}>
             <Icon name="close" />
           </button>
         </div>

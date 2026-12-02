@@ -21,3 +21,16 @@ body { @apply bg-ink-50 antialiased dark:bg-ink-950; overscroll-behavior-y: none
 .print-journal blockquote { border-left: 3px solid #c98d2e; padding-left: .8rem; color: #545145; font-family: Georgia, serif; margin: .6rem 0; }
 .print-journal hr { border: 0; border-top: 1px solid #dcdad3; margin: 1.5rem 0; }
 @media print { body { background: #fff; } }
+
+/* Opening animation */
+@keyframes splash-letter { from { opacity: 0; transform: translateY(24px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes splash-word { from { opacity: 0; transform: translateY(-8px); letter-spacing: .5em; } to { opacity: 1; transform: none; } }
+@keyframes splash-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.splash-letter { opacity: 0; animation: splash-letter .6s cubic-bezier(.2,.8,.2,1) forwards; }
+.splash-word { opacity: 0; animation: splash-word .6s ease-out forwards; }
+.splash-line { transform: scaleX(0); animation: splash-line .6s ease-out 1.8s forwards; }
+.splash-tag { opacity: 0; animation: rig-fade .6s ease-out 2s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .splash-letter, .splash-word, .splash-tag { animation: none; opacity: 1; }
+  .splash-line { animation: none; transform: none; }
+}
