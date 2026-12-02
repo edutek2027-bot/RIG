@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { @apply bg-ink-50 antialiased dark:bg-ink-950; overscroll-behavior-y: none; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes rig-up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rig-fade { from { opacity: 0; } to { opacity: 1; } }
+.animate-up { animation: rig-up .22s cubic-bezier(.2,.8,.2,1); }
+.animate-fade { animation: rig-fade .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .animate-up, .animate-fade { animation: none; } }
+
+.print-journal h1 { font-family: "Source Serif 4", Georgia, serif; font-size: 2rem; font-weight: 600; margin: 0 0 .25rem; }
+.print-journal h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 1.4rem; font-weight: 600; margin: 2rem 0 .5rem; break-after: avoid; }
+.print-journal h3 { font-weight: 600; margin: 1.25rem 0 .4rem; break-after: avoid; }
+.print-journal p, .print-journal li { line-height: 1.6; margin: .4rem 0; }
+.print-journal ul { padding-left: 1.2rem; list-style: disc; }
+.print-journal blockquote { border-left: 3px solid #c98d2e; padding-left: .8rem; color: #545145; font-family: Georgia, serif; margin: .6rem 0; }
+.print-journal hr { border: 0; border-top: 1px solid #dcdad3; margin: 1.5rem 0; }
+@media print { body { background: #fff; } }
