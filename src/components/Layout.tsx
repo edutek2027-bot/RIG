@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Icon, Logo, type IconName } from './Icon';
 import { useUI } from './Overlays';
 import { useStore } from '../data/store';
-import { useT } from '../i18n';
+import { useI18n } from '../i18n';
 import { cx } from '../lib/util';
 
 const NAV: { to: string; key: string; icon: IconName }[] = [
@@ -28,7 +28,7 @@ function Wordmark({ small }: { small?: boolean }) {
 
 export function Layout() {
   const ui = useUI();
-  const t = useT();
+  const { t, lang } = useI18n();
   const { syncError } = useStore();
   const { pathname } = useLocation();
   useEffect(() => {
@@ -61,7 +61,7 @@ export function Layout() {
           ))}
         </nav>
         <button onClick={ui.quickAdd} className="mb-3 flex items-center justify-center gap-2 rounded-xl bg-sage-600 px-4 py-3 font-medium text-white hover:bg-sage-700 dark:bg-sage-500 dark:text-ink-950">
-          <Icon name="plus" /> {t('nav.capture')}
+          <Icon name="plus" /> {t('home.addSource')}
         </button>
         <NavLink
           to="/settings"
@@ -76,7 +76,8 @@ export function Layout() {
         <Link to="/">
           <Wordmark small />
         </Link>
-        <Link to="/settings" className="rounded-xl p-2 text-ink-500" aria-label={t('nav.settings')}>
+        <Link to="/settings" className="flex items-center gap-1.5 rounded-xl py-2 pl-2 pr-1 text-ink-500" aria-label={t('nav.settings')}>
+          <span className="rounded-md border border-ink-200 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide dark:border-ink-700">{lang.toUpperCase()}</span>
           <Icon name="settings" />
         </Link>
       </header>
@@ -92,7 +93,7 @@ export function Layout() {
       {/* Floating add button (mobile/tablet) */}
       <button
         onClick={ui.quickAdd}
-        aria-label={t('nav.capture')}
+        aria-label={t('home.addSource')}
         className="fixed bottom-[calc(74px+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-sage-600 text-white shadow-lg shadow-sage-900/20 transition active:scale-95 dark:bg-sage-500 dark:text-ink-950 lg:hidden"
       >
         <Icon name="plus" className="w-7 h-7" />

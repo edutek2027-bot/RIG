@@ -160,11 +160,14 @@ function NoteList() {
   const active = [source, tag, period].filter(Boolean).length;
 
   if (data.entries.length === 0) {
-    return <Empty icon="summaries" title={t('notes.empty')} text={t('notes.emptyText')} action={<Button icon="plus" onClick={() => ui.editEntry({ kind: 'thought' })}>{t('home.addNote')}</Button>} />;
+    return <Empty icon="summaries" title={t('notes.empty')} text={t('notes.emptyText')} action={<Button icon="plus" onClick={() => ui.editEntry({ kind: 'thought' })}>{t('notes.newNote')}</Button>} />;
   }
 
   return (
     <div>
+      <Button variant="secondary" icon="plus" className="mb-4 w-full" onClick={() => ui.editEntry({ kind: 'thought' })}>
+        {t('notes.newNote')}
+      </Button>
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1">
           <Icon name="search" className="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-ink-400" />

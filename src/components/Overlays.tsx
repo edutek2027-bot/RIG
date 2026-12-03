@@ -4,14 +4,13 @@ import type { Entry, EntryKind, Source } from '../types';
 import { Sheet } from './Sheet';
 import { SourceForm } from './SourceForm';
 import { EntryForm } from './EntryForm';
-import { Icon, type IconName } from './Icon';
+import { Icon } from './Icon';
 import { Button } from './ui';
 import { useStore } from '../data/store';
 import { useT } from '../i18n';
 
 type Overlay =
   | { kind: 'none' }
-  | { kind: 'quick' }
   | { kind: 'source'; initial?: Partial<Source> }
   | { kind: 'entry'; initial?: Partial<Entry>; sourceIds?: string[] }
   | { kind: 'confirm'; text: string; action?: string; onYes: () => void }
@@ -45,7 +44,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const ui: UI = {
-    quickAdd: () => setO({ kind: 'quick' }),
+    quickAdd: () => setO({ kind: 'source' }),
     editSource: (initial) => setO({ kind: 'source', initial }),
     editEntry: (initial, sourceIds) => setO({ kind: 'entry', initial, sourceIds }),
     confirm: (text, onYes, action) => setO({ kind: 'confirm', text, onYes, action }),
@@ -59,13 +58,6 @@ export function UIProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={ui}>
       {children}
-
-      <Sheet open={o.kind === 'quick'} onClose={close} title={t('add.title')}>
-        <div className="grid gap-2 pb-2">
-          <QuickOption icon="book" title={t('add.source')} text={t('add.sourceText')} onClick={() => setO({ kind: 'source' })} />
-          <QuickOption icon="summaries" title={t('add.note')} text={t('add.noteText')} onClick={() => setO({ kind: 'entry', initial: { kind: 'thought' } })} />
-        </div>
-      </Sheet>
 
       <Sheet open={o.kind === 'source'} onClose={close} title={o.kind === 'source' && o.initial?.id ? t('sf.editTitle') : t('sf.newTitle')}>
         {o.kind === 'source' && (
@@ -127,20 +119,6 @@ export function UIProvider({ children }: { children: ReactNode }) {
         </div>
       )}
     </Ctx.Provider>
-  );
-}
-
-function QuickOption({ icon, title, text, onClick }: { icon: IconName; title: string; text: string; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="flex items-center gap-4 rounded-2xl bg-white p-4 text-left ring-1 ring-ink-200/70 transition hover:ring-sage-400 dark:bg-ink-800 dark:ring-ink-700">
-      <span className="rounded-xl bg-sage-50 p-2.5 text-sage-700 dark:bg-sage-900/50 dark:text-sage-200">
-        <Icon name={icon} className="w-6 h-6" />
-      </span>
-      <span>
-        <span className="block font-medium text-ink-900 dark:text-ink-50">{title}</span>
-        <span className="block text-sm text-ink-500 dark:text-ink-400">{text}</span>
-      </span>
-    </button>
   );
 }
 

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { useUI } from '../components/Overlays';
 import { EntryCard, SourceRow, SourceTile } from '../components/Cards';
-import { Empty, SectionTitle } from '../components/ui';
-import { Icon, type IconName } from '../components/Icon';
+import { SectionTitle } from '../components/ui';
+import { Icon } from '../components/Icon';
 import { useT } from '../i18n';
 
 function greetingKey() {
@@ -39,12 +39,20 @@ export function Dashboard() {
         </p>
       </header>
 
-      <div className="mb-8 grid grid-cols-2 gap-3">
-        <QuickButton icon="book" label={t('home.addSource')} onClick={() => ui.editSource()} />
-        <QuickButton icon="summaries" label={t('home.addNote')} onClick={() => ui.editEntry({ kind: 'thought' })} />
-      </div>
+      <button
+        onClick={() => ui.editSource()}
+        className="mb-3 flex w-full items-center gap-4 rounded-2xl bg-sage-600 px-5 py-4 text-left text-white shadow-sm transition active:scale-[.99] dark:bg-sage-500 dark:text-ink-950"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+          <Icon name="plus" className="w-6 h-6" />
+        </span>
+        <span>
+          <span className="block text-[16px] font-semibold">{t('home.addSource')}</span>
+          <span className="block text-sm opacity-80">{t('home.addSourceHint')}</span>
+        </span>
+      </button>
+      {isEmpty ? <p className="mb-8 px-1 text-sm text-ink-500 dark:text-ink-400">{t('home.how')}</p> : <div className="mb-8" />}
 
-      {isEmpty && <Empty icon="sparkle" title={t('home.welcome')} text={t('home.welcomeText')} />}
 
       {reading.length > 0 && (
         <>
@@ -83,17 +91,5 @@ export function Dashboard() {
 
       {!isEmpty && <p className="mt-10 text-center font-serif text-sm italic text-ink-400">{t('app.tagline')}</p>}
     </div>
-  );
-}
-
-function QuickButton({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex items-center gap-3 rounded-2xl bg-white px-4 py-4 text-left text-[15px] font-medium text-ink-800 ring-1 ring-ink-200/60 transition hover:ring-sage-300 active:scale-[.98] dark:bg-ink-900 dark:text-ink-100 dark:ring-ink-800"
-    >
-      <Icon name={icon} className="w-5 h-5 shrink-0 text-sage-600 dark:text-sage-300" />
-      {label}
-    </button>
   );
 }
