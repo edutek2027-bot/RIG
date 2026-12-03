@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Source, SourceType } from '../types';
-import { SOURCE_TYPES, STATUSES, catLabel, statusLabel, typeConfig, typeShort } from '../sourceTypes';
+import { SOURCE_TYPES, catLabel, typeConfig, typeShort } from '../sourceTypes';
+import { StatusPicker } from './StatusPicker';
 import { useT } from '../i18n';
 import { useStore } from '../data/store';
 import { Button, Field, Input, Select, Stars, TagInput } from './ui';
@@ -149,16 +150,10 @@ export function SourceForm({ initial, onDone }: { initial?: Partial<Source>; onD
       <Field label={t('sf.authors')} hint={t('sf.authorsHint')}>
         <Input value={d.authors ?? ''} onChange={(e) => set({ authors: e.target.value })} placeholder="Maryanne Wolf" />
       </Field>
+      <Field label={t('sf.status')}>
+        <StatusPicker value={d.status ?? 'to_read'} onChange={(status) => set({ status })} />
+      </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label={t('sf.status')}>
-          <Select value={d.status} onChange={(e) => set({ status: e.target.value as Source['status'] })}>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {statusLabel(t, s)}
-              </option>
-            ))}
-          </Select>
-        </Field>
         <Field label={t('sf.category')}>
           <Select value={d.category_id ?? ''} onChange={(e) => set({ category_id: e.target.value || null })}>
             <option value="">—</option>

@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { useUI } from '../components/Overlays';
 import { EntryCard } from '../components/Cards';
-import { Button, Empty, IconButton, ProgressBar, SectionTitle, Select, SourceCover, Stars, TagPill, progressOf } from '../components/ui';
+import { Button, Empty, IconButton, ProgressBar, SectionTitle, SourceCover, Stars, TagPill, progressOf } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { STATUSES, catLabel, newSections, sectionLabel, statusLabel, typeConfig, typeLabel } from '../sourceTypes';
+import { StatusPicker } from '../components/StatusPicker';
+import { catLabel, newSections, sectionLabel, typeConfig, typeLabel } from '../sourceTypes';
 import { apa } from '../lib/citation';
 import { copyText, cx, fmtDate, relDate, today } from '../lib/util';
 import type { ReadingStatus } from '../types';
@@ -56,9 +57,30 @@ export function SourceDetail() {
 
   return (
     <div>
-      <button onClick={() => navigate(-1)} className="-ml-2 mb-4 flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-900">
-        <Icon name="back" className="w-4 h-4" /> {t('c.back')}
-      </button>
+      <div className="mb-4 flex items-center justify-between">
+        <button onClick={() => navigate(-1)} className="-ml-2 flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-900">
+          <Icon name="back" className="w-4 h-4" /> {t('c.back')}
+        </button>
+        <div className="flex">
+          {s.url && (
+            <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800" aria-label={t('src.openLink')}>
+              <Icon name="link" />
+            </a>
+          )}
+          <IconButton icon="collections" label={t('col.addTo')} onClick={() => ui.addToCollection({ source_id: s.id })} />
+          <IconButton icon="edit" label={t('c.edit')} onClick={() => ui.editSource({ id: s.id })} />
+          <IconButton
+            icon="trash"
+            label={t('c.delete')}
+            onClick={() =>
+              ui.confirm(t('src.deleteConfirm'), () => {
+                store.deleteSource(s.id);
+                navigate('/library');
+              })
+            }
+          />
+        </div>
+      </div>
 
       <div className="flex gap-4 sm:gap-6">
         <div className="w-24 shrink-0 sm:w-32">
@@ -85,33 +107,9 @@ export function SourceDetail() {
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-2">
-        <Select value={s.status} onChange={(e) => setStatus(e.target.value as ReadingStatus)} className="!w-auto py-2 text-sm" aria-label={t('sf.status')}>
-          {STATUSES.map((x) => (
-            <option key={x} value={x}>
-              {statusLabel(t, x)}
-            </option>
-          ))}
-        </Select>
-        <div className="ml-auto flex">
-          {s.url && (
-            <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800" aria-label={t('src.openLink')}>
-              <Icon name="link" />
-            </a>
-          )}
-          <IconButton icon="collections" label={t('col.addTo')} onClick={() => ui.addToCollection({ source_id: s.id })} />
-          <IconButton icon="edit" label={t('c.edit')} onClick={() => ui.editSource({ id: s.id })} />
-          <IconButton
-            icon="trash"
-            label={t('c.delete')}
-            onClick={() =>
-              ui.confirm(t('src.deleteConfirm'), () => {
-                store.deleteSource(s.id);
-                navigate('/library');
-              })
-            }
-          />
-        </div>
+      <div className="mt-5">
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-400">{t('sf.status')}</p>
+        <StatusPicker value={s.status} onChange={setStatus} />
       </div>
 
       {cfg.progress === 'pages' && s.total_pages && s.status !== 'completed' ? (
@@ -145,10 +143,6 @@ export function SourceDetail() {
             </Button>
           </form>
         </div>
-      ) : s.status !== 'completed' ? (
-        <Button variant="secondary" size="sm" icon="check" className="mt-3" onClick={() => setStatus('completed')}>
-          {t('src.markRead')}
-        </Button>
       ) : null}
 
       {/* Summary */}
