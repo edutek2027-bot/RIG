@@ -48,7 +48,7 @@ export function SummaryEditor() {
     [],
   );
 
-  if (!original || !draft) return <Empty icon="summaries" title={t('sum.notFound')} action={<Button onClick={() => navigate('/notes')}>{t('c.back')}</Button>} />;
+  if (!original || !draft) return <Empty icon="summaries" title={t('sum.notFound')} action={<Button onClick={() => navigate('/search?scope=summaries')}>{t('c.back')}</Button>} />;
 
   const src = store.data.sources.find((x) => x.id === draft.source_id);
   const notes = src ? store.entriesForSource(src.id) : [];
@@ -74,7 +74,7 @@ export function SummaryEditor() {
               ui.confirm(t('sum.deleteConfirm'), () => {
                 dirty.current = false;
                 store.deleteSummary(draft.id);
-                navigate(src ? `/library/${src.id}` : '/notes');
+                navigate(src ? `/library/${src.id}` : '/search?scope=summaries');
               })
             }
           />

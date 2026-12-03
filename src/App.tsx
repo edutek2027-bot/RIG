@@ -6,12 +6,12 @@ import { ThemeProvider } from './theme';
 import { Dashboard } from './pages/Dashboard';
 import { Library } from './pages/Library';
 import { SourceDetail } from './pages/SourceDetail';
-import { Notes } from './pages/Notes';
+import { Search } from './pages/Search';
 import { SummaryEditor } from './pages/Summaries';
 import { Splash } from './components/Splash';
 import { I18nProvider } from './i18n';
 import { useCallback, useState } from 'react';
-import { CollectionDetail, Collections } from './pages/Collections';
+import { CollectionDetail } from './pages/Collections';
 import { Growth } from './pages/Growth';
 import { Settings } from './pages/Settings';
 import { Login } from './pages/Login';
@@ -44,11 +44,12 @@ function Gate() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/library" element={<Library />} />
           <Route path="/library/:id" element={<SourceDetail />} />
-          <Route path="/notes" element={<Notes />} />
-          <Route path="/thoughts" element={<Navigate to="/notes?tab=notes" replace />} />
-          <Route path="/summaries" element={<Navigate to="/notes" replace />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/notes" element={<Navigate to="/search" replace />} />
+          <Route path="/thoughts" element={<Navigate to="/search?scope=notes" replace />} />
+          <Route path="/summaries" element={<Navigate to="/search?scope=summaries" replace />} />
           <Route path="/summaries/:id" element={<SummaryEditor />} />
-          <Route path="/collections" element={<Collections />} />
+          <Route path="/collections" element={<Navigate to="/library?tab=collections" replace />} />
           <Route path="/collections/:id" element={<CollectionDetail />} />
           <Route path="/growth" element={<Growth />} />
           <Route path="/settings" element={<Settings />} />

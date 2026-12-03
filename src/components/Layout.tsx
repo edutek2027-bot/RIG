@@ -1,7 +1,6 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { Icon, Logo, type IconName } from './Icon';
-import { useUI } from './Overlays';
 import { useStore } from '../data/store';
 import { useI18n } from '../i18n';
 import { cx } from '../lib/util';
@@ -9,8 +8,7 @@ import { cx } from '../lib/util';
 const NAV: { to: string; key: string; icon: IconName }[] = [
   { to: '/', key: 'nav.home', icon: 'home' },
   { to: '/library', key: 'nav.library', icon: 'library' },
-  { to: '/notes', key: 'nav.notes', icon: 'summaries' },
-  { to: '/collections', key: 'nav.collections', icon: 'collections' },
+  { to: '/search', key: 'nav.search', icon: 'search' },
   { to: '/growth', key: 'nav.growth', icon: 'growth' },
 ];
 
@@ -27,7 +25,6 @@ function Wordmark({ small }: { small?: boolean }) {
 }
 
 export function Layout() {
-  const ui = useUI();
   const { t, lang } = useI18n();
   const { syncError } = useStore();
   const { pathname } = useLocation();
@@ -60,9 +57,6 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <button onClick={ui.quickAdd} className="mb-3 flex items-center justify-center gap-2 rounded-xl bg-sage-600 px-4 py-3 font-medium text-white hover:bg-sage-700 dark:bg-sage-500 dark:text-ink-950">
-          <Icon name="plus" /> {t('home.addSource')}
-        </button>
         <NavLink
           to="/settings"
           className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px]', isActive ? 'bg-white dark:bg-ink-900' : 'text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-900')}
@@ -84,24 +78,15 @@ export function Layout() {
 
       {syncError && <div className="bg-amber-400/15 px-4 py-2 text-center text-[13px] text-ink-700 dark:text-ink-200 lg:ml-60">{t('c.failed', { msg: syncError })}</div>}
 
-      <main className="px-4 pb-[calc(110px+env(safe-area-inset-bottom))] pt-4 lg:pb-16 lg:pl-[calc(15rem+2.5rem)] lg:pr-10 lg:pt-10">
+      <main className="px-4 pb-[calc(90px+env(safe-area-inset-bottom))] pt-4 lg:pb-16 lg:pl-[calc(15rem+2.5rem)] lg:pr-10 lg:pt-10">
         <div className="mx-auto max-w-3xl">
           <Outlet />
         </div>
       </main>
 
-      {/* Floating add button (mobile/tablet) */}
-      <button
-        onClick={ui.quickAdd}
-        aria-label={t('home.addSource')}
-        className="fixed bottom-[calc(74px+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-sage-600 text-white shadow-lg shadow-sage-900/20 transition active:scale-95 dark:bg-sage-500 dark:text-ink-950 lg:hidden"
-      >
-        <Icon name="plus" className="w-7 h-7" />
-      </button>
-
       {/* Mobile bottom navigation */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200/60 bg-ink-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-ink-800/60 dark:bg-ink-950/95 lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-5">
+        <div className="mx-auto grid max-w-lg grid-cols-4">
           {NAV.map((n) => (
             <NavLink
               key={n.to}

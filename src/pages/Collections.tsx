@@ -9,17 +9,21 @@ import { Sheet } from '../components/Sheet';
 import { ENTRY_ICONS, typeConfig } from '../sourceTypes';
 import { useT } from '../i18n';
 
+/** Collections live inside the library: one topic or project, its sources and notes together. */
 export function Collections() {
   const { data } = useStore();
   const t = useT();
   const [creating, setCreating] = useState(false);
   return (
     <div>
-      <PageHeader
-        title={t('nav.collections')}
-        subtitle={t('colls.subtitle')}
-        actions={data.collections.length > 0 ? <Button size="sm" icon="plus" onClick={() => setCreating(true)}>{t('c.new')}</Button> : undefined}
-      />
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <p className="text-sm text-ink-500 dark:text-ink-400">{t('colls.explain')}</p>
+        {data.collections.length > 0 && (
+          <Button size="sm" icon="plus" onClick={() => setCreating(true)}>
+            {t('c.new')}
+          </Button>
+        )}
+      </div>
       {data.collections.length === 0 ? (
         <Empty icon="collections" title={t('colls.empty')} text={t('colls.emptyText')} action={<Button icon="plus" onClick={() => setCreating(true)}>{t('colls.create')}</Button>} />
       ) : (
@@ -100,7 +104,7 @@ export function CollectionDetail() {
     setNote(c?.synthesis_note ?? '');
   }, [c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!c) return <Empty icon="collections" title={t('colls.notFound')} action={<Button onClick={() => navigate('/collections')}>{t('c.back')}</Button>} />;
+  if (!c) return <Empty icon="collections" title={t('colls.notFound')} action={<Button onClick={() => navigate('/library?tab=collections')}>{t('c.back')}</Button>} />;
 
   const items = store.data.collection_items.filter((x) => x.collection_id === c.id);
   const sources = items.map((it) => ({ it, s: store.data.sources.find((x) => x.id === it.source_id) })).filter((x) => x.s);
@@ -114,7 +118,7 @@ export function CollectionDetail() {
 
   return (
     <div>
-      <button onClick={() => navigate('/collections')} className="-ml-2 mb-4 flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-900">
+      <button onClick={() => navigate('/library?tab=collections')} className="-ml-2 mb-4 flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-900">
         <Icon name="back" className="w-4 h-4" /> {t('nav.collections')}
       </button>
       <PageHeader
@@ -129,7 +133,7 @@ export function CollectionDetail() {
               onClick={() =>
                 ui.confirm(t('colls.deleteConfirm'), () => {
                   store.deleteCollection(c.id);
-                  navigate('/collections');
+                  navigate('/library?tab=collections');
                 })
               }
             />

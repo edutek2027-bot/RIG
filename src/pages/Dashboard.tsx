@@ -80,7 +80,7 @@ export function Dashboard() {
 
       {recent.length > 0 && (
         <>
-          <SectionTitle action={all('/notes?tab=notes')}>{t('home.recent')}</SectionTitle>
+          <SectionTitle action={all('/search?scope=notes')}>{t('home.recent')}</SectionTitle>
           <div className="space-y-3">
             {recent.map((e) => (
               <EntryCard key={e.id} entry={e} compact />

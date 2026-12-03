@@ -8,6 +8,8 @@ import { Icon } from '../components/Icon';
 import { SOURCE_TYPES, STATUSES, catLabel, statusLabel, typeShort } from '../sourceTypes';
 import type { ReadingStatus, SourceType } from '../types';
 import { useT } from '../i18n';
+import { Collections } from './Collections';
+import { cx } from '../lib/util';
 
 type Sort = 'recent' | 'title' | 'author' | 'published';
 
@@ -20,6 +22,30 @@ function getView(): 'grid' | 'list' {
 }
 
 export function Library() {
+  const [params, setParams] = useSearchParams();
+  const t = useT();
+  const { data } = useStore();
+  const tab = params.get('tab') === 'collections' ? 'collections' : 'sources';
+  return (
+    <div>
+      <PageHeader title={t('nav.library')} subtitle={data.sources.length === 1 ? t('lib.count1') : t('lib.count', { n: data.sources.length })} />
+      <div className="mb-5 grid grid-cols-2 rounded-xl bg-ink-100 p-1 dark:bg-ink-900">
+        {(['sources', 'collections'] as const).map((x) => (
+          <button
+            key={x}
+            onClick={() => setParams(x === 'sources' ? {} : { tab: x }, { replace: true })}
+            className={cx('rounded-lg py-2 text-sm font-medium transition', tab === x ? 'bg-white text-ink-900 shadow-sm dark:bg-ink-800 dark:text-ink-50' : 'text-ink-500')}
+          >
+            {t(x === 'sources' ? 'search.sources' : 'nav.collections')}
+          </button>
+        ))}
+      </div>
+      {tab === 'sources' ? <Sources /> : <Collections />}
+    </div>
+  );
+}
+
+function Sources() {
   const { data } = useStore();
   const ui = useUI();
   const t = useT();
@@ -79,18 +105,17 @@ export function Library() {
 
   return (
     <div>
-      <PageHeader
-        title={t('nav.library')}
-        subtitle={data.sources.length === 1 ? t('lib.count1') : t('lib.count', { n: data.sources.length })}
-        actions={
-          data.sources.length > 0 ? (
-            <>
-              <IconButton icon="list" label={t('lib.list')} active={view === 'list'} onClick={() => changeView('list')} />
-              <IconButton icon="grid" label={t('lib.grid')} active={view === 'grid'} onClick={() => changeView('grid')} />
-            </>
-          ) : undefined
-        }
-      />
+      {data.sources.length > 0 && (
+        <div className="mb-3 flex items-center justify-between">
+          <Button size="sm" variant="secondary" icon="plus" onClick={() => ui.editSource()}>
+            {t('home.addSource')}
+          </Button>
+          <div className="flex gap-1">
+            <IconButton icon="list" label={t('lib.list')} active={view === 'list'} onClick={() => changeView('list')} />
+            <IconButton icon="grid" label={t('lib.grid')} active={view === 'grid'} onClick={() => changeView('grid')} />
+          </div>
+        </div>
+      )}
 
       {data.sources.length === 0 ? (
         <Empty icon="library" title={t('lib.empty')} text={t('lib.emptyText')} action={<Button icon="plus" onClick={() => ui.editSource()}>{t('home.addSource')}</Button>} />

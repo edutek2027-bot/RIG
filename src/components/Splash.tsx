@@ -7,13 +7,13 @@ const LETTERS = [
   { l: 'G', w: 'Grow' },
 ];
 
-/** Opening animation (~4 s): R · I · G appear, each word unfolds under its letter. Tap to skip. */
+/** Opening animation (~6 s, with a skip button): R · I · G appear, each word unfolds under its letter. Tap to skip. */
 export function Splash({ onDone }: { onDone: () => void }) {
   const t = useT();
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const total = reduced ? 1600 : 4000;
+    const total = reduced ? 3500 : 6000;
     const a = window.setTimeout(() => setLeaving(true), total - 450);
     const b = window.setTimeout(onDone, total);
     return () => {
@@ -46,7 +46,16 @@ export function Splash({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <span className="splash-line mt-8 h-px w-40 bg-white/40" />
-      <p className="splash-tag mt-5 px-6 text-center font-serif text-base italic text-white/80">{t('app.tagline')}</p>
+      <p className="splash-tag mt-5 px-6 text-center font-serif text-lg italic text-white/90">{t('app.tagline')}</p>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onDone();
+        }}
+        className="absolute bottom-[max(28px,env(safe-area-inset-bottom))] right-5 rounded-full border border-white/40 px-4 py-2 text-sm font-medium text-white/90 active:bg-white/10"
+      >
+        {t('splash.skip')} →
+      </button>
     </div>
   );
 }
