@@ -5,4 +5,6 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // Compile down so older iPhones/Android phones can run it too.
+  build: { target: ['es2019', 'safari13', 'chrome80'] },
 });

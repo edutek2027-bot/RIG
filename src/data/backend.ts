@@ -77,7 +77,13 @@ export function loadLocal(): RigData | null {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
     if (!raw) return null;
-    return { ...EMPTY, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw) ?? {};
+    // Any missing or broken list falls back to empty instead of crashing the app.
+    const out = { ...EMPTY } as RigData;
+    (Object.keys(EMPTY) as (keyof RigData)[]).forEach((k) => {
+      if (Array.isArray(parsed[k])) (out as unknown as Record<string, unknown>)[k] = parsed[k];
+    });
+    return out;
   } catch {
     return null;
   }

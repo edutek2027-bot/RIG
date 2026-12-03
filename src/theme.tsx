@@ -24,8 +24,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#11100e' : '#f7f7f5');
     };
     apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    // Older iOS Safari only knows addListener/removeListener.
+    if (mq.addEventListener) {
+      mq.addEventListener('change', apply);
+      return () => mq.removeEventListener('change', apply);
+    }
+    mq.addListener?.(apply);
+    return () => mq.removeListener?.(apply);
   }, [theme]);
   const setTheme = (t: Theme) => {
     setThemeState(t);
